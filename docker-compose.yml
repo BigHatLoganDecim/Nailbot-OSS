@@ -1,4 +1,4 @@
-# Local SoT for P0. Prod still Render until P1/P2 compose (bot/worker).
+# Local development / evaluation only. Never expose these demo credentials publicly.
 services:
   postgres:
     image: postgres:16
@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: nailbot
       POSTGRES_DB: nailbot
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - nailbot_pg:/var/lib/postgresql/data
     healthcheck:
@@ -17,7 +17,37 @@ services:
       retries: 10
   redis:
     image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - nlbot_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  bot:
+    profiles: ["bot"]
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://nailbot:nailbot@postgres:5432/nailbot
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_PATH: /app/data/nailbot.db
+      KNOWLEDGE_PATH: /app/knowledge.md
+      WEBHOOK_URL: ""
+    volumes:
+      - ./knowledge.md:/app/knowledge.md:ro
+      - nlbot_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Long polling; no public HTTP port. Stop any other instance using the same token.
+    restart: "no"
 volumes:
   nailbot_pg:
+  nlbot_redis:
+  nlbot_data:

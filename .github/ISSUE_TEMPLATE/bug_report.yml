@@ -1,0 +1,16 @@
+name: Bug report
+description: Report a reproducible problem using fictional data
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include version, Python/OS and expected versus actual behavior. Do not include production logs, tokens, names or contact data.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Sanitized output
+      description: Use the offline demo or a throwaway test environment when possible.

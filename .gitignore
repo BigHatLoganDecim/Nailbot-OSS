@@ -32,4 +32,8 @@ backups/
 data/
 *.db
 *.sqlite*
-.github/workflows/
+
+# Local secrets must never be committed
+*.pem
+*.key
+*service-account*.json
